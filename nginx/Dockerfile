@@ -1,5 +1,5 @@
 # Pin nginx version for reproducible builds
-FROM nginx:1.27-alpine
+FROM nginx:1.31-alpine
 
 # Remove default config
 RUN rm /etc/nginx/conf.d/default.conf

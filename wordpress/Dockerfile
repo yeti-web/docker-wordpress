@@ -1,5 +1,5 @@
 # Pin both WordPress and PHP version for reproducible builds
-FROM wordpress:6.7.2-php8.3-fpm
+FROM wordpress:7.1.3-php8.3-fpm
 
 # --- System packages (changes least often → best cache layer) ---
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -16,6 +16,7 @@ RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 
 # --- PHP / OPcache tuning ---
 COPY conf.d/ "$PHP_INI_DIR/conf.d/"
+COPY php-fpm.d/ "$PHP_INI_DIR-fpm.d/"
 
 # --- WP-CLI (verified checksum) ---
 # Update hash when upgrading: https://github.com/wp-cli/wp-cli/releases
@@ -26,8 +27,8 @@ RUN curl -fsSL "https://github.com/wp-cli/wp-cli/releases/download/v$WP_CLI_VERS
     chmod +x /usr/local/bin/wp
 
 # --- Health check (php-fpm process alive) ---
-HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
-    CMD pgrep php-fpm || exit 1
+#HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+#    CMD pgrep php-fpm || exit 1
 
 USER www-data
 # the base image already runs as www-data via FPM
